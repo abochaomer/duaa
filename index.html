@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>أدعية الفرج</title>
+    
+    <!-- App Icons -->
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/7266/7266203.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/7266/7266203.png">
+    
+    <!-- Meta Tags -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* General Reset */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: pan-y;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        /* Typography */
+        .dua-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.8; 
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5); /* زيادة الظل قليلاً للوضوح فوق الصور */
+        }
+
+        /* Glass Card */
+        .modern-glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px); /* تخفيف الضبابية قليلاً لتظهر ملامح الطبيعة */
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Scrollbar */
+        .clean-scroll::-webkit-scrollbar {
+            width: 3px;
+        }
+        .clean-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .clean-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+        }
+
+        /* Animation */
+        .fade-in-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Toast */
+        #toast {
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s ease;
+            bottom: 30px;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 60px;
+        }
+        
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
+        .pt-safe { padding-top: env(safe-area-inset-top, 20px); }
+
+        /* Background Transition */
+        #bg-layer {
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white h-[100dvh] w-screen relative overflow-hidden">
+
+    <!-- Background Image Layer -->
+    <div id="bg-layer" class="fixed inset-0 z-0 bg-cover bg-center transition-all duration-700 transform scale-105" 
+         style="background-image: url('https://images.unsplash.com/photo-1472120435266-53107fd0c44a?q=80&w=2070&auto=format&fit=crop');">
+    </div>
+    
+    <!-- Dark Gradient Overlay for Readability (Essential with images) -->
+    <div class="fixed inset-0 z-0 bg-gradient-to-b from-black/60 via-black/20 to-black/70 pointer-events-none"></div>
+
+    <!-- Main Layout -->
+    <main class="relative z-10 h-full flex flex-col pt-safe pb-safe px-4 md:px-6">
+        
+        <!-- Header -->
+        <header class="flex justify-between items-center py-4 flex-shrink-0">
+            <div>
+                <h1 class="text-2xl font-bold font-amiri text-amber-50 drop-shadow-md">أدعية الفرج</h1>
+                <div class="flex items-center gap-1 text-white/70 text-[10px] mt-1">
+                    <span class="animate-pulse">●</span>
+                    <span>اسحب للتنقل</span>
+                </div>
+            </div>
+            
+            <button onclick="toggleFullScreen()" class="p-2.5 rounded-full bg-black/20 hover:bg-black/40 backdrop-blur-md transition border border-white/10 active:scale-95">
+                <i id="fullscreen-icon" data-lucide="expand" class="w-5 h-5 text-white/90"></i>
+            </button>
+        </header>
+
+        <!-- Card Container -->
+        <div id="swipe-area" class="flex-1 flex flex-col min-h-0 relative mb-4">
+            
+            <!-- Glass Card -->
+            <div class="modern-glass w-full h-full rounded-[2rem] flex flex-col overflow-hidden relative transition-all duration-300">
+                
+                <!-- Card Header -->
+                <div class="px-5 py-5 flex justify-between items-center border-b border-white/10 bg-black/10 flex-shrink-0">
+                    <span id="dua-category" class="text-amber-100 font-bold text-xs md:text-sm px-3 py-1 rounded-full bg-amber-600/20 border border-amber-500/30 shadow-sm backdrop-blur-sm">
+                        <!-- Category -->
+                    </span>
+                    
+                    <div class="flex items-center gap-3">
+                        <span id="page-indicator" class="text-white/60 text-[10px] font-mono tracking-widest bg-black/20 px-2 py-1 rounded">
+                            <!-- 1 / 11 -->
+                        </span>
+                        <button onclick="copyCurrentDua()" class="text-white/80 hover:text-white transition active:scale-90" title="نسخ">
+                            <i id="copy-icon" data-lucide="copy" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="flex-1 overflow-y-auto clean-scroll p-4 md:p-8 flex flex-col justify-center items-center relative">
+                    <div id="dua-container" class="w-full max-w-2xl mx-auto fade-in-up">
+                        <p id="dua-text" class="dua-text text-xl md:text-3xl lg:text-4xl text-white text-center font-medium select-text dir-rtl px-2 py-4 leading-loose" style="direction: rtl;">
+                            <!-- Dua Text -->
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="px-6 py-4 bg-black/30 backdrop-blur-md border-t border-white/5 text-center flex-shrink-0">
+                    <p id="dua-source" class="text-amber-400 text-xs md:text-sm font-bold mb-0.5"></p>
+                    <p id="dua-note" class="text-white/60 text-[10px] font-light"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAB Change Background -->
+        <div class="flex justify-center pb-2 flex-shrink-0">
+            <button onclick="changeBackground()" class="group flex items-center gap-2 px-6 py-3 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-xl border border-white/20 shadow-lg transition active:scale-95">
+                <i data-lucide="image" class="w-4 h-4 text-white group-hover:rotate-12 transition-transform"></i>
+                <span class="text-sm font-medium text-white">خلفية جديدة</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900/95 text-white backdrop-blur-md border border-white/10 shadow-2xl flex items-center gap-3 min-w-[180px] justify-center">
+        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+        <span class="text-sm font-medium">تم النسخ</span>
+    </div>
+
+    <script>
+        // Duas Data
+        const duas = [
+            {
+                id: 0,
+                category: "دعاء الاستغاثة",
+                text: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+                source: "رواه النسائي والحاكم",
+                note: "من أعظم أدعية كشف الكرب"
+            },
+            {
+                id: 1,
+                category: "سيد الاستغفار",
+                text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ",
+                source: "رواه البخاري",
+                note: "من قالها أذهب الله همه وقضى دينه"
+            },
+            {
+                id: 2,
+                category: "سداد الدين",
+                text: "اللهم ربّ السموات، وربّ الأرض، وربّ العرش العظيم، ربنا وربّ كل شيء، فالق الحب والنوى، ومنزل التوراة والإنجيل والفرقان، أعوذ بك من شرِّ كل ذي شرٍّ أنت آخذٌ بناصيته، أنت الأول فليس قبلك شيء، وأنت الآخر فليس بعدك شيء، وأنت الظاهر فليس فوقك شيء، وأنت الباطن فليس دونك شيء، اقضِ عنَّا الدَّيْنَ وأغننا من الفقر",
+                source: "رواه مسلم",
+                note: "كان النبي ﷺ يأمر به عند النوم"
+            },
+            {
+                id: 3,
+                category: "الغنى بفضل الله",
+                text: "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+                source: "رواه الترمذي",
+                note: "لقضاء الدين ولو كان مثل الجبل"
+            },
+            {
+                id: 4,
+                category: "اسم الله الأعظم",
+                text: "اللَّهُمَّ مَالِكَ الْمُلْكِ تُؤْتِي الْمُلْكَ مَنْ تَشَاءُ، وَتَنْزِعُ الْمُلْكَ مِمَّنْ تَشَاءُ، وَتُعِزُّ مَنْ تَشَاءُ، وَتُذِلُّ مَنْ تَشَاءُ، بِيَدِكَ الْخَيْرُ إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، تَوَلِجُ اللَّيْلَ فِي النَّهَارِ، وَتُوَلِجُ النَّهَارَ فِي اللَّيْلِ، وَتُخْرِجُ الْحَيَّ مِنَ الْمَيِّتِ، وَتُخْرِجُ الْمَيِّتَ مِنَ الْحَيِّ، وَتَرْزُقُ مَنْ تَشَاءُ بِغَيْرِ حِسَابٍ، رَحْمَنَ الدُّنْيَا وَالْآخِرَةِ وَرَحِيمَهُمَا، تُعْطِي مِنْهُمَا مَنْ تَشَاءُ وَتَمْنَعُ مِنْهُمَا مَنْ تَشَاءُ، ارْحَمْنِي رَحْمَةً تُغْنِينِي بِهَا عَنْ رَحْمَةِ مَنْ سِوَاكَ",
+                source: "رواه الطبراني (حسنه الألباني)",
+                note: "دعاء عظيم لقضاء الديون"
+            },
+            {
+                id: 5,
+                category: "يا فارج الهم",
+                text: "اللَّهُمَّ فَارِجَ الْهَمِّ، كَاشِفَ الْغَمِّ، مُجِيبَ دَعْوَةِ الْمُضْطَرِّينَ، رَحْمَنَ الدُّنْيَا وَالْآخِرَةِ وَرَحِيمَهُمَا، أَنْتَ تَرْحَمُنِي، فَارْحَمْنِي بِرَحْمَةٍ تُغْنِينِي بِهَا عَنْ رَحْمَةِ مَنْ سِوَاكَ",
+                source: "المستدرك للحاكم",
+                note: "توسل برحمة الله"
+            },
+            {
+                id: 6,
+                category: "دعاء الكرب",
+                text: "لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ",
+                source: "متفق عليه",
+                note: "دعاء الكرب العظيم"
+            },
+            {
+                id: 7,
+                category: "دعاء ذي النون",
+                text: "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+                source: "رواه الترمذي",
+                note: "لإجابة الدعاء وكشف الغم"
+            },
+            {
+                id: 8,
+                category: "الاستعاذة الشاملة",
+                text: "اللهمَّ إنَّي أعوذُ بك من زوالِ نعمَتِك ، و تَحَوُّلِ عافيَتِك ، و فجْأةِ نقمتِك ، و جميعِ سَخَطِك",
+                source: "رواه مسلم",
+                note: "للحفظ من المصائب"
+            },
+            {
+                id: 9,
+                category: "شكر النعمة",
+                text: "اللهمَّ أصبَحتُ مِنك في نِعمةٍ وعافيةٍ وسِترٍ، فأتِمَّ نِعمَتَك عَلَيَّ وعافيَتَك وسِترَك في الدُّنيا والآخِرةِ",
+                source: "الأذكار للنووي",
+                note: "من قالها ٣ مرات حين يصبح ويمسي أتم الله عليه نعمته (حديث موقوف)"
+            },
+            {
+                id: 10,
+                category: "لذهاب الحزن",
+                text: "اللَّهُمَّ إِنِّي عَبْدُكَ، وَابْنُ عَبْدِكَ، وَابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوْ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي",
+                source: "رواه أحمد",
+                note: "لتبديل الحزن فرحاً"
+            }
+        ];
+
+        let currentIndex = 0;
+        
+        // High Quality Landscape Backgrounds (Online)
+        const backgrounds = [
+            'https://images.unsplash.com/photo-1472120435266-53107fd0c44a?q=80&w=2070&auto=format&fit=crop', // Mountains Sunset
+            'https://images.unsplash.com/photo-1519681393784-d8e5b5a45742?q=80&w=2070&auto=format&fit=crop', // Night Sky
+            'https://images.unsplash.com/photo-1495616811223-4d98c6e9d856?q=80&w=2069&auto=format&fit=crop', // Snow/Winter
+            'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073&auto=format&fit=crop', // Beach
+            'https://images.unsplash.com/photo-1502082553048-f009c37129b9?q=80&w=2070&auto=format&fit=crop', // Green Nature
+            'https://images.unsplash.com/photo-1533591380348-14193f1de18f?q=80&w=2070&auto=format&fit=crop', // Desert Stars
+            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop'  // Deep Mountains
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderDua();
+            setupSwipe();
+        });
+
+        // Toggle Full Screen
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch((err) => {
+                    console.log(`Error: ${err.message}`);
+                });
+                document.getElementById('fullscreen-icon').setAttribute('data-lucide', 'shrink');
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    document.getElementById('fullscreen-icon').setAttribute('data-lucide', 'expand');
+                }
+            }
+            setTimeout(() => lucide.createIcons(), 100);
+        }
+
+        // Swipe Logic
+        function setupSwipe() {
+            let touchStartX = 0;
+            let touchEndX = 0;
+            const swipeArea = document.getElementById('swipe-area');
+
+            swipeArea.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, {passive: true});
+
+            swipeArea.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipeGesture();
+            }, {passive: true});
+
+            function handleSwipeGesture() {
+                const threshold = 50; 
+                if (touchEndX < touchStartX - threshold) nextDua();
+                if (touchEndX > touchStartX + threshold) prevDua();
+            }
+        }
+
+        function renderDua() {
+            const dua = duas[currentIndex];
+            const container = document.getElementById('dua-container');
+            
+            container.classList.remove('fade-in-up');
+            void container.offsetWidth; 
+            container.classList.add('fade-in-up');
+
+            document.getElementById('dua-category').innerText = dua.category;
+            document.getElementById('dua-text').innerText = dua.text;
+            document.getElementById('dua-source').innerText = `📚 ${dua.source}`;
+            document.getElementById('dua-note').innerText = dua.note;
+            document.getElementById('page-indicator').innerText = `${currentIndex + 1} / ${duas.length}`;
+
+            // Reset scroll
+            const scrollable = document.querySelector('.clean-scroll');
+            if(scrollable) scrollable.scrollTop = 0;
+        }
+
+        function nextDua() {
+            currentIndex = (currentIndex < duas.length - 1) ? currentIndex + 1 : 0;
+            renderDua();
+        }
+
+        function prevDua() {
+            currentIndex = (currentIndex > 0) ? currentIndex - 1 : duas.length - 1;
+            renderDua();
+        }
+
+        function copyCurrentDua() {
+            const text = duas[currentIndex].text;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text));
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.classList.add("show");
+            
+            const icon = document.getElementById('copy-icon');
+            icon.setAttribute('data-lucide', 'check');
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.remove("show");
+                icon.setAttribute('data-lucide', 'copy');
+                lucide.createIcons();
+            }, 2000);
+        }
+
+        function changeBackground() {
+            const bgLayer = document.getElementById('bg-layer');
+            const currentBg = bgLayer.style.backgroundImage;
+            let newBg = '';
+            
+            do {
+                const randomIndex = Math.floor(Math.random() * backgrounds.length);
+                newBg = `url('${backgrounds[randomIndex]}')`;
+            } while (newBg === currentBg);
+            
+            // Fade out
+            bgLayer.style.opacity = 0;
+            
+            setTimeout(() => {
+                bgLayer.style.backgroundImage = newBg;
+                // Fade in
+                bgLayer.style.opacity = 1;
+            }, 500); // 0.5s match CSS transition
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "ArrowLeft") nextDua();
+            if (e.key === "ArrowRight") prevDua();
+        });
+    </script>
+</body>
+</html>
